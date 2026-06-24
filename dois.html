@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loja de Camisas e Bermudas</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#8dc6e7;
+}
+
+/* HEADER */
+header{
+    background:#0077cc;
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+/* ADMIN */
+#admin{
+    background:white;
+    max-width:500px;
+    margin:20px auto;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+#admin input{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+#admin button{
+    width:100%;
+    padding:12px;
+    background:#0077cc;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* PRODUTOS */
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+    padding:20px;
+}
+
+.produto{
+    background:white;
+    width:300px;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+.produto img{
+    width:100%;
+    height:300px;
+    object-fit:cover;
+}
+
+.produto h2{
+    padding:10px;
+}
+
+.preco{
+    color:#0077cc;
+    font-size:22px;
+    font-weight:bold;
+    padding:0 10px;
+}
+
+.produto button{
+    width:90%;
+    margin:10px 15px;
+    padding:12px;
+    border:none;
+    background:#25D366;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* CARRINHO */
+#carrinho{
+    position:fixed;
+    top:10px;
+    right:10px;
+    width:300px;
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+    max-height:80vh;
+    overflow:auto;
+}
+
+.total{
+    margin-top:10px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.finalizar{
+    width:100%;
+    padding:12px;
+    background:#25D366;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+@media(max-width:768px){
+    #carrinho{
+        position:relative;
+        width:95%;
+        margin:10px auto;
+        top:0;
+        right:0;
+    }
+
+    .produto{
+        width:95%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Camisas e Bermudas de Qualidade</h1>
+</header>
+
+<!-- ADMIN -->
+<div id="admin">
+    <h2>Painel do Administrador</h2>
+
+    <input type="text" id="nomeProduto" placeholder="Nome do produto">
+    <input type="number" id="precoProduto" placeholder="Preço">
+    <input type="text" id="imagemProduto" placeholder="Link da imagem">
+
+    <button onclick="adicionarProduto()">Adicionar Produto</button>
+</div>
+
+<!-- CARRINHO -->
+<div id="carrinho">
+    <h3>🛒 Carrinho</h3>
+
+    <ul id="lista"></ul>
+
+    <p class="total">
+        Total: R$ <span id="total">0,00</span>
+    </p>
+
+    <button class="finalizar" onclick="enviarWhatsApp()">
+        Finalizar Pedido
+    </button>
+</div>
+
+<!-- PRODUTOS -->
+<div class="container" id="container"></div>
+
+<script>
+
+let carrinho = [];
+let total = 0;
+
+let produtos = [
+    {nome:"Camisa Diesel", preco:50, imagem:"https://cdn-images.farfetch-contents.com/24/28/92/41/24289241_54796555_600.jpg"},
+    {nome:"Camisa Polo Piquet", preco:75, imagem:"https://cdn.awsli.com.br/2500x2500/1900/1900104/produto/237356217/img_1466-njnbs26mog.jpeg"},
+    {nome:"Camisa Ralph Lauren", preco:125, imagem:"https://m.media-amazon.com/images/I/81CE1g-N76L._AC_UY1000_.jpg"},
+    {nome:"Bermuda Cargo Preta", preco:55, imagem:"https://down-br.img.susercontent.com/file/br-11134207-7r98o-m8nnrsykihzl76"}
+];
+
+function renderizarProdutos(){
+
+    const container = document.getElementById("container");
+    container.innerHTML = "";
+
+    produtos.forEach((p)=>{
+
+        container.innerHTML += `
+        <div class="produto">
+            <img src="${p.imagem}">
+            <h2>${p.nome}</h2>
+            <p class="preco">R$ ${p.preco.toFixed(2)}</p>
+            <button onclick="adicionar('${p.nome}',${p.preco})">
+                Adicionar
+            </button>
+        </div>`;
+    });
+}
+
+function adicionarProduto(){
+
+    let nome = document.getElementById("nomeProduto").value;
+    let preco = document.getElementById("precoProduto").value;
+    let imagem = document.getElementById("imagemProduto").value;
+
+    if(!nome || !preco || !imagem){
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    produtos.push({
+        nome,
+        preco: Number(preco),
+        imagem
+    });
+
+    renderizarProdutos();
+
+    document.getElementById("nomeProduto").value = "";
+    document.getElementById("precoProduto").value = "";
+    document.getElementById("imagemProduto").value = "";
+}
+
+function adicionar(nome, preco){
+
+    carrinho.push({nome, preco});
+    total += preco;
+
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    carrinho.forEach(item=>{
+        lista.innerHTML += `
+        <li>${item.nome} - R$ ${item.preco.toFixed(2)}</li>`;
+    });
+
+    document.getElementById("total").textContent =
+    total.toFixed(2);
+}
+
+function enviarWhatsApp(){
+
+    if(carrinho.length === 0){
+        alert("Carrinho vazio!");
+        return;
+    }
+
+    let msg = "🛍️ Pedido:%0A%0A";
+
+    carrinho.forEach(i=>{
+        msg += `• ${i.nome} - R$ ${i.preco.toFixed(2)}%0A`;
+    });
+
+    msg += `%0ATotal: R$ ${total.toFixed(2)}`;
+
+    window.open(
+        "https://wa.me/558981032073?text=" + msg,
+        "_blank"
+    );
+}
+
+renderizarProdutos();
+
+</script>
+
+</body>
+</html>
